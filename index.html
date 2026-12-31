@@ -32,13 +32,13 @@ body.light{
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg)}
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:max(1vh,env(safe-area-inset-top)) max(1vw,env(safe-area-inset-right)) max(1vh,env(safe-area-inset-bottom)) max(1vw,env(safe-area-inset-left));gap:1vh}
 #rows{flex:1;display:flex;flex-direction:column;gap:1vh;min-height:0}
-.row{flex:1;display:flex;align-items:center;gap:.5vw;padding:0 1vw 0 .8vw;min-height:0;background:var(--card);border-radius:2.2vh;border-left:1.3vw solid var(--c);box-shadow:0 .4vh 1.2vh var(--shadow)}
-.cell{flex:1;aspect-ratio:1;max-height:86%;min-width:0;border-radius:50%;background:var(--cellbg);border:.45vh solid var(--c);font-weight:700;font-size:min(4.6vh,3vw);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--cellfg);transition:transform .08s}
+.row{flex:1;display:flex;align-items:center;justify-content:space-between;gap:.5vw;padding:0 1vw 0 .8vw;min-height:0;background:var(--card);border-radius:2.2vh;border-left:1.3vw solid var(--c);box-shadow:0 .4vh 1.2vh var(--shadow)}
+.cell{flex:none;width:min(6.4vw,16vh);height:min(6.4vw,16vh);border-radius:50%;background:var(--cellbg);border:.45vh solid var(--c);font-weight:700;font-size:min(4.6vh,3vw);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--cellfg);transition:transform .08s}
 .cell:active{transform:scale(.9)}
 .cell.x{background:var(--l);border-color:var(--c);color:#1a1a1a;text-decoration:line-through;text-decoration-thickness:.5vh;box-shadow:0 0 1.6vh var(--c)}
 .cell.skip{background:var(--skipbg);border-color:transparent;color:var(--skipfg);cursor:default}
 .cell.blocked{opacity:.3;cursor:default}
-.side{flex:none;display:flex;flex-direction:row;gap:.8vw;height:100%;align-items:center;justify-content:center;padding-left:.4vw}
+.side{flex:none;display:flex;flex-direction:row;gap:.8vw;height:100%;align-items:center;justify-content:center}
 .lock,.opp{flex:none;width:min(6.4vw,15vh);height:min(6.4vw,15vh);border-radius:50%;background:var(--lockbg);border:.4vh solid var(--line);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--oppfg)}
 .lock{opacity:.6;color:var(--lockfg)}
 .lock svg,.opp svg{width:62%;height:62%}
@@ -50,13 +50,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Roboto,Aria
 #bar{display:flex;align-items:center;gap:.5vw;height:15vh;padding:0 .3vw;width:100%;overflow:hidden}
 #bar>*{flex-shrink:1;min-width:0}
 .br{display:none}
-.box{background:var(--card);border:.4vh solid var(--c);border-radius:1.6vh;min-width:5.8vw;padding:1vh .5vw;text-align:center;font-weight:800;font-size:min(5.4vh,3.2vw);color:var(--boxfg)}
+.box{flex:none;width:4.8vw;background:var(--card);border:.4vh solid var(--c);border-radius:1.6vh;padding:1vh 0;text-align:center;font-weight:800;font-size:min(5.4vh,3.2vw);color:var(--boxfg)}
+.box.tot{width:6.2vw}
 .box.t{border-color:var(--tline);color:var(--tfg)}
 .box.t:last-of-type{background:var(--totbg);color:var(--totfg);border-color:var(--totbg)}
 .op{font-size:min(5.4vh,3.2vw);font-weight:700;color:var(--muted);flex:none}
-.pen{flex:none;width:3.8vw;height:9vh;border:.4vh solid var(--tline);border-radius:1.6vh;background:var(--card);color:var(--penfg);font-size:min(5.4vh,3.2vw);font-weight:800;cursor:pointer;padding:0}
-.btn{flex:none;border:0;border-radius:1.6vh;background:var(--btn);color:var(--btnfg);height:9vh;width:4.2vw;padding:0;font-size:min(3vh,2vw);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.btn.txt{width:5vw}
+.pen{flex:none;width:3.6vw;height:9vh;border:.4vh solid var(--tline);border-radius:1.6vh;background:var(--card);color:var(--penfg);font-size:min(5.4vh,3.2vw);font-weight:800;cursor:pointer;padding:0}
+.btn{flex:none;border:0;border-radius:1.6vh;background:var(--btn);color:var(--btnfg);height:9vh;width:4vw;padding:0;font-size:min(3vh,2vw);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn.txt{width:4.6vw;font-size:min(2.6vh,1.8vw)}
 .btn svg{width:min(5.4vh,3.2vw);height:min(5.4vh,3.2vw)}
 .sp{flex:1 1 0;min-width:0}
 #msg{position:fixed;inset:0;background:rgba(0,0,0,.85);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:3vh;font-size:min(6vh,9vw);text-align:center;padding:0 4vw}
@@ -77,13 +78,13 @@ table.pts th{background:var(--btn);font-weight:600}
  #app{padding:max(1vh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) max(1vh,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left))}
  #rows{flex-direction:row;gap:1.5vw}
  .row{flex:1 1 0;min-width:0;flex-direction:column;gap:.5vh;padding:.8vh .6vw;border-left:none;border-top:1vh solid var(--c);border-radius:1.6vh;justify-content:center}
- .cell{flex:1 1 0;min-height:0;width:auto;max-width:100%;max-height:none;aspect-ratio:1/1;align-self:center;font-size:min(2.6vh,4.6vw);border-width:.35vh}
+ .cell{flex:1 1 0;min-height:0;width:auto;height:auto;max-width:100%;aspect-ratio:1/1;align-self:center;font-size:min(2.6vh,4.6vw);border-width:.35vh}
  .side{height:auto;width:100%;flex-direction:row;gap:1vw;padding:0;justify-content:center}
  .lock,.opp{width:min(9.5vw,5.2vh);height:min(9.5vw,5.2vh)}
  #bar{height:auto;flex-wrap:wrap;justify-content:center;gap:1vh 1.5vw;padding:.3vh 0}
  .br{display:block;flex:0 0 100%;height:0}
  .sp{display:none}
- .box{flex:1 1 0;min-width:0;padding:.8vh 0;font-size:min(3vh,5.2vw);border-radius:1.2vh}
+ .box,.box.tot{flex:1 1 0;width:auto;min-width:0;padding:.8vh 0;font-size:min(3vh,5.2vw);border-radius:1.2vh}
  .op{font-size:min(3vh,5.2vw)}
  .btn,.btn.txt{flex:1 1 0;width:auto;height:6vh;font-size:min(2.4vh,4vw);border-radius:1.2vh}
  .btn svg{width:min(3.4vh,6vw);height:min(3.4vh,6vw)}
@@ -136,12 +137,12 @@ table.pts th{background:var(--btn);font-weight:600}
     <p>Gesamtpunkte = Summe der vier Farbreihen &minus; Punkte der Fehlw&uuml;rfe.</p>
 
     <h3>Spielende</h3>
-    <p>Das Spiel endet, sobald ein Spieler zwei Reihen geschlossen hat (du oder der Gegner) oder 4 Fehlw&uuml;rfe eingetragen sind.</p>
+    <p>Das Spiel endet automatisch, sobald du zwei Reihen geschlossen hast oder 4 Fehlw&uuml;rfe eingetragen sind. Au&szlig;erdem kannst du es jederzeit mit dem Button &bdquo;Ende&ldquo; beenden.</p>
+    <p>Schlie&szlig;t ein anderer Spieler eine Reihe, tippe auf das Personen-Symbol (&bdquo;Anderer schlie&szlig;t&ldquo;). Die Reihe wird dann gesperrt. Das beendet das Spiel nicht automatisch.</p>
 
     <h3>Bedienung</h3>
     <p>Zahl antippen = Kreuz setzen. Alle Zahlen links davon (im Hochformat: dar&uuml;ber) werden &uuml;bersprungen.</p>
-    <p>Das Schloss l&auml;sst sich ab 5 Kreuzen in der Reihe antippen.</p>
-    <p>Das Personen-Symbol bedeutet: Der Gegner hat diese Reihe geschlossen.</p>
+    <p>Das Schloss l&auml;sst sich erst antippen, wenn die letzte Zahl der Reihe (12 bzw. 2) angekreuzt ist und davor mindestens 5 Kreuze gesetzt sind.</p>
     <p>Der Pfeil macht den letzten Schritt r&uuml;ckg&auml;ngig.</p>
   </div>
 </div>
@@ -176,22 +177,22 @@ function applyTheme(){
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f1eff5':'#14141b';
 }
 function toggleTheme(){light=!light;localStorage.setItem(TKEY,light?'light':'dark');applyTheme();render()}
-function fresh(){return{rows:ROWS.map(()=>({x:[],mine:false,opp:false})),pen:0,hist:[],over:false}}
+function fresh(){return{rows:ROWS.map(()=>({x:[],mine:false,opp:false})),pen:0,hist:[],over:false,manual:false}}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function nums(r){return ROWS[r].dir>0?[2,3,4,5,6,7,8,9,10,11,12]:[12,11,10,9,8,7,6,5,4,3,2]}
 function last(r){const x=S.rows[r].x;return x.length?Math.max(...x):-1}
 function count(r){const R=S.rows[r];return R.x.length+(R.mine?1:0)}
 function closed(r){return S.rows[r].mine||S.rows[r].opp}
+function canLock(r){const R=S.rows[r];return !S.over&&!R.opp&&!R.mine&&R.x.includes(10)&&R.x.length>=6}
 function score(r){return TRI[Math.min(count(r),12)]}
 function total(){return ROWS.reduce((a,_,r)=>a+score(r),0)-5*S.pen}
 function mineCount(){return S.rows.filter(R=>R.mine).length}
-function oppCount(){return S.rows.filter(R=>R.opp).length}
-function isOver(){return mineCount()>=2||oppCount()>=2||S.pen>=4}
+function isOver(){return S.manual||mineCount()>=2||S.pen>=4}
 function overReason(){
  if(S.pen>=4)return '4 Fehlw&uuml;rfe';
  if(mineCount()>=2)return 'Du hast 2 Reihen geschlossen';
- return 'Gegner hat 2 Reihen geschlossen';
+ return 'Spiel vorzeitig beendet';
 }
 function openOv(id){document.getElementById(id).style.display='flex'}
 function brk(){const d=document.createElement('div');d.className='br';return d}
@@ -213,9 +214,9 @@ function render(){
   const side=document.createElement('div');side.className='side';
   const lk=document.createElement('button');lk.className='lock';lk.title='Reihe schlie\u00dfen';
   lk.innerHTML=R.mine?SVG_CLOSED:SVG_OPEN;
-  if(R.mine)lk.classList.add('mine');else if(R.x.length>=5&&!closed(r))lk.classList.add('ok');
+  if(R.mine)lk.classList.add('mine');else if(canLock(r))lk.classList.add('ok');
   lk.onclick=()=>lockTap(r);
-  const ob=document.createElement('button');ob.className='opp'+(R.opp?' on':'');ob.title='Gegner hat diese Reihe geschlossen';
+  const ob=document.createElement('button');ob.className='opp'+(R.opp?' on':'');ob.title='Anderer schlie\u00dft: Reihe sperren';
   ob.innerHTML=SVG_OPP;
   ob.onclick=()=>{if(R.mine||(S.over&&!R.opp))return;snap();R.opp=!R.opp;save();render()};
   side.append(lk,ob);row.appendChild(side);rows.appendChild(row)});
@@ -224,11 +225,12 @@ function render(){
  bar.insertAdjacentHTML('beforeend','<div class="op">&minus;</div>');
  const p=document.createElement('div');p.className='box t';p.textContent=5*S.pen;bar.appendChild(p);
  bar.insertAdjacentHTML('beforeend','<div class="op">=</div>');
- const t=document.createElement('div');t.className='box t';t.textContent=total();bar.appendChild(t);
+ const t=document.createElement('div');t.className='box t tot';t.textContent=total();bar.appendChild(t);
  const sp=document.createElement('div');sp.className='sp';bar.appendChild(sp);
  bar.appendChild(brk());
  const u=document.createElement('button');u.className='btn';u.innerHTML=SVG_UNDO;u.onclick=undo;bar.appendChild(u);
  const rs=document.createElement('button');rs.className='btn txt';rs.textContent='Neu';rs.onclick=()=>{if(confirm('Neues Spiel starten?')){S=fresh();save();render()}};bar.appendChild(rs);
+ const en=document.createElement('button');en.className='btn txt';en.textContent='Ende';en.title='Spiel beenden';en.onclick=endGame;bar.appendChild(en);
  for(let i=0;i<4;i++){const b=document.createElement('button');b.className='pen';b.textContent=i<S.pen?'X':'';b.onclick=()=>{if(S.over&&i+1>S.pen)return;snap();S.pen=(S.pen===i+1)?i:i+1;save();render()};bar.appendChild(b)}
  bar.appendChild(brk());
  const fs=document.createElement('button');fs.className='btn';fs.innerHTML=SVG_FULL;fs.onclick=goFull;bar.appendChild(fs);
@@ -242,8 +244,13 @@ function checkOver(){
  if(go&&!S.over){S.over=true;save();showEnd()}
  else if(!go&&S.over){S.over=false;save()}
 }
-function snap(){S.hist.push(JSON.stringify({rows:S.rows,pen:S.pen,over:S.over}));if(S.hist.length>200)S.hist.shift()}
-function undo(){const h=S.hist.pop();if(!h)return;const o=JSON.parse(h);S.rows=o.rows;S.pen=o.pen;S.over=o.over;save();render()}
+function endGame(){
+ if(S.over){showEnd();return}
+ if(!confirm('Spiel jetzt beenden?'))return;
+ snap();S.manual=true;save();render();
+}
+function snap(){S.hist.push(JSON.stringify({rows:S.rows,pen:S.pen,over:S.over,manual:S.manual}));if(S.hist.length>200)S.hist.shift()}
+function undo(){const h=S.hist.pop();if(!h)return;const o=JSON.parse(h);S.rows=o.rows;S.pen=o.pen;S.over=o.over;S.manual=!!o.manual;save();render()}
 function tap(r,i){
  if(S.over)return;
  const R=S.rows[r];
@@ -254,7 +261,7 @@ function tap(r,i){
 function lockTap(r){
  const R=S.rows[r];
  if(R.mine){snap();R.mine=false;save();render();return}
- if(S.over||R.opp||R.x.length<5)return;
+ if(!canLock(r))return;
  snap();R.mine=true;save();render();
 }
 function showEnd(){document.getElementById('msgt').innerHTML='Spiel beendet!<br>Punkte: '+total()+'<small>'+overReason()+'</small>';document.getElementById('msg').style.display='flex'}
