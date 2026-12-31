@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Block Score</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Block">
+<meta name="theme-color" content="#14141b">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+ --bg:#14141b;--card:#1f1f2b;--fg:#eee;--cellbg:rgba(255,255,255,.05);
+ --skipbg:#2a2a35;--skipfg:#5d5d6b;--btn:#2d2d3a;--btnfg:#eee;--muted:#aaa;
+ --line:#555;--oppfg:#bbb;--oppon-bg:#d9d9e3;--oppon-fg:#14141b;
+ --totbg:#fff;--totfg:#14141b;--tline:#666;--tfg:#fff;--penfg:#ff8a8a;--shadow:rgba(0,0,0,.45);
+ --cellfg:var(--l);--boxfg:var(--l);--lockfg:var(--l);--lockbg:#14141b;
+}
+body.light{
+ --bg:#f1eff5;--card:#ffffff;--fg:#222;--cellbg:#f6f4f9;
+ --skipbg:#dcdae2;--skipfg:#9b99a5;--btn:#e2e0e9;--btnfg:#222;--muted:#666;
+ --line:#b5b3bf;--oppfg:#555;--oppon-bg:#333;--oppon-fg:#fff;
+ --totbg:#222;--totfg:#fff;--tline:#999;--tfg:#222;--penfg:#d33;--shadow:rgba(0,0,0,.15);
+ --cellfg:var(--c);--boxfg:var(--c);--lockfg:var(--c);--lockbg:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Roboto,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:max(1vh,env(safe-area-inset-top)) max(1vw,env(safe-area-inset-right)) max(1vh,env(safe-area-inset-bottom)) max(1vw,env(safe-area-inset-left));gap:1vh}
+#rows{flex:1;display:flex;flex-direction:column;gap:1vh;min-height:0}
+.row{flex:1;display:flex;align-items:center;gap:.5vw;padding:0 1vw 0 .8vw;min-height:0;background:var(--card);border-radius:2.2vh;border-left:1.3vw solid var(--c);box-shadow:0 .4vh 1.2vh var(--shadow)}
+.cell{flex:1;aspect-ratio:1;max-height:86%;min-width:0;border-radius:50%;background:var(--cellbg);border:.45vh solid var(--c);font-weight:700;font-size:min(4.6vh,3vw);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--cellfg);transition:transform .08s}
+.cell:active{transform:scale(.9)}
+.cell.x{background:var(--l);border-color:var(--c);color:#1a1a1a;text-decoration:line-through;text-decoration-thickness:.5vh;box-shadow:0 0 1.6vh var(--c)}
+.cell.skip{background:var(--skipbg);border-color:transparent;color:var(--skipfg);cursor:default}
+.cell.blocked{opacity:.3;cursor:default}
+.side{flex:none;display:flex;flex-direction:row;gap:.8vw;height:100%;align-items:center;justify-content:center;padding-left:.4vw}
+.lock,.opp{flex:none;width:min(6.4vw,15vh);height:min(6.4vw,15vh);border-radius:50%;background:var(--lockbg);border:.4vh solid var(--line);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;color:var(--oppfg)}
+.lock{opacity:.6;color:var(--lockfg)}
+.lock svg,.opp svg{width:62%;height:62%}
+.lock.ok{opacity:1;border-color:var(--c);box-shadow:0 0 1.4vh var(--c)}
+.lock.mine{background:var(--l);opacity:1;border-color:var(--c);color:#1a1a1a}
+.opp.on{background:var(--oppon-bg);color:var(--oppon-fg);border-color:var(--oppon-bg)}
+.opp svg .bd{stroke:var(--lockbg)}
+.opp.on svg .bd{stroke:var(--oppon-bg)}
+#bar{display:flex;align-items:center;gap:.5vw;height:15vh;padding:0 .3vw;width:100%;overflow:hidden}
+#bar>*{flex-shrink:1;min-width:0}
+.br{display:none}
+.box{background:var(--card);border:.4vh solid var(--c);border-radius:1.6vh;min-width:5.8vw;padding:1vh .5vw;text-align:center;font-weight:800;font-size:min(5.4vh,3.2vw);color:var(--boxfg)}
+.box.t{border-color:var(--tline);color:var(--tfg)}
+.box.t:last-of-type{background:var(--totbg);color:var(--totfg);border-color:var(--totbg)}
+.op{font-size:min(5.4vh,3.2vw);font-weight:700;color:var(--muted);flex:none}
+.pen{flex:none;width:3.8vw;height:9vh;border:.4vh solid var(--tline);border-radius:1.6vh;background:var(--card);color:var(--penfg);font-size:min(5.4vh,3.2vw);font-weight:800;cursor:pointer;padding:0}
+.btn{flex:none;border:0;border-radius:1.6vh;background:var(--btn);color:var(--btnfg);height:9vh;width:4.2vw;padding:0;font-size:min(3vh,2vw);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.btn.txt{width:5vw}
+.btn svg{width:min(5.4vh,3.2vw);height:min(5.4vh,3.2vw)}
+.sp{flex:1 1 0;min-width:0}
+#msg{position:fixed;inset:0;background:rgba(0,0,0,.85);color:#fff;display:none;align-items:center;justify-content:center;flex-direction:column;gap:3vh;font-size:min(6vh,9vw);text-align:center;padding:0 4vw}
+#msg small{display:block;font-size:min(3.6vh,5vw);opacity:.8;margin-top:1vh}
+#msg button{font-size:min(4vh,5vw);padding:1.2vh 3vw;border-radius:99px;border:0;background:#eee;color:#14141b;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:8}
+.ovbox{position:relative;width:min(88vw,900px);max-height:90vh;overflow:auto;background:var(--card);color:var(--fg);border-radius:2.4vh;padding:3vh 3vw;font-size:min(3.3vh,2vw);line-height:1.4;user-select:text;-webkit-user-select:text}
+.ovbox h2{margin:0 0 1vh;font-size:min(4.4vh,2.8vw);padding-right:7vw}
+.ovbox h3{margin:2vh 0 .4vh;font-size:min(3.6vh,2.2vw)}
+.ovbox p{margin:.4vh 0}
+.ovx{position:absolute;top:1.5vh;right:1.5vw;width:min(7vh,5vw);height:min(7vh,5vw);border-radius:50%;border:0;background:var(--btn);color:var(--btnfg);font-size:min(4vh,2.6vw);font-weight:700;cursor:pointer;padding:0}
+table.pts{border-collapse:collapse;width:100%;text-align:center;margin:1vh 0}
+table.pts th,table.pts td{border:1px solid var(--line);padding:.8vh .2vw;font-weight:700}
+table.pts th{background:var(--btn);font-weight:600}
+
+/* Hochformat: vier Farb-Spalten */
+@media (orientation:portrait){
+ #app{padding:max(1vh,env(safe-area-inset-top)) max(2vw,env(safe-area-inset-right)) max(1vh,env(safe-area-inset-bottom)) max(2vw,env(safe-area-inset-left))}
+ #rows{flex-direction:row;gap:1.5vw}
+ .row{flex:1 1 0;min-width:0;flex-direction:column;gap:.5vh;padding:.8vh .6vw;border-left:none;border-top:1vh solid var(--c);border-radius:1.6vh;justify-content:center}
+ .cell{flex:1 1 0;min-height:0;width:auto;max-width:100%;max-height:none;aspect-ratio:1/1;align-self:center;font-size:min(2.6vh,4.6vw);border-width:.35vh}
+ .side{height:auto;width:100%;flex-direction:row;gap:1vw;padding:0;justify-content:center}
+ .lock,.opp{width:min(9.5vw,5.2vh);height:min(9.5vw,5.2vh)}
+ #bar{height:auto;flex-wrap:wrap;justify-content:center;gap:1vh 1.5vw;padding:.3vh 0}
+ .br{display:block;flex:0 0 100%;height:0}
+ .sp{display:none}
+ .box{flex:1 1 0;min-width:0;padding:.8vh 0;font-size:min(3vh,5.2vw);border-radius:1.2vh}
+ .op{font-size:min(3vh,5.2vw)}
+ .btn,.btn.txt{flex:1 1 0;width:auto;height:6vh;font-size:min(2.4vh,4vw);border-radius:1.2vh}
+ .btn svg{width:min(3.4vh,6vw);height:min(3.4vh,6vw)}
+ .pen{flex:1 1 0;width:auto;height:6vh;font-size:min(3.2vh,5.4vw);border-radius:1.2vh}
+ .ovbox{width:94vw;max-height:88vh;font-size:min(2.2vh,4vw);padding:2.5vh 4vw;border-radius:2vh}
+ .ovbox h2{font-size:min(3vh,5.6vw);padding-right:11vw}
+ .ovbox h3{font-size:min(2.6vh,4.8vw);margin:1.6vh 0 .3vh}
+ .ovx{top:1vh;right:2vw;width:9vw;height:9vw;font-size:6vw}
+ table.pts{font-size:2.8vw}
+ table.pts th,table.pts td{padding:.6vh 0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="rows"></div>
+  <div id="bar"></div>
+</div>
+<div id="msg"><div id="msgt"></div><div><button id="again">Neues Spiel</button> <button id="cont">Zur&uuml;ck</button></div></div>
+
+<div id="info" class="ov">
+  <div class="ovbox">
+    <button class="ovx" aria-label="Schlie&szlig;en">&times;</button>
+    <h2>Block &ndash; Punktez&auml;hler</h2>
+    <p>Kostenloser, nicht-kommerzieller Punktez&auml;hler f&uuml;r ein W&uuml;rfelspiel mit vier Farbreihen.</p>
+
+    <h3>Offenlegung (&sect; 25 Mediengesetz)</h3>
+    <p>Medieninhaber und Herausgeber: Lukas Franz, Bezau.</p>
+    <p>Grundlegende Richtung: Private, nicht-kommerzielle Hilfsanwendung f&uuml;r ein W&uuml;rfelspiel.</p>
+
+    <h3>Hinweis</h3>
+    <p>Inoffizielles Fan-Tool. Es besteht keine Verbindung zum N&uuml;rnberger-Spielkarten-Verlag (NSV) oder zu den Rechteinhabern des Spiels. Alle Marken- und Spielnamen geh&ouml;ren ihren jeweiligen Inhabern. Diese Seite verwendet keine Grafiken, Logos oder Regeltexte Dritter.</p>
+
+    <h3>Datenschutz</h3>
+    <p>Diese Seite erhebt keine personenbezogenen Daten, verwendet keine Cookies und kein Tracking. Spielstand und Farbmodus werden ausschlie&szlig;lich lokal im Browser (localStorage) gespeichert und nicht &uuml;bertragen.</p>
+    <p>Beim Aufruf der Seite verarbeitet der Webserver des Hosters technisch bedingt Verbindungsdaten (z.&nbsp;B. IP-Adresse, Zeitpunkt), um die Seite auszuliefern. Hoster dieser Seite ist GitHub Pages (GitHub, Inc.).</p>
+  </div>
+</div>
+
+<div id="rules" class="ov">
+  <div class="ovbox">
+    <button class="ovx" aria-label="Schlie&szlig;en">&times;</button>
+    <h2>Punktevergabe</h2>
+    <p>Pro Farbreihe z&auml;hlt die Anzahl der Kreuze. Das geschlossene Schloss z&auml;hlt als ein zus&auml;tzliches Kreuz (Bonus).</p>
+    <table class="pts">
+      <tr><th>Kreuze</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+      <tr><th>Punkte</th><td>1</td><td>3</td><td>6</td><td>10</td><td>15</td><td>21</td><td>28</td><td>36</td><td>45</td><td>55</td><td>66</td><td>78</td></tr>
+    </table>
+    <p>Jeder Fehlwurf kostet 5 Punkte (maximal 4 Fehlw&uuml;rfe).</p>
+    <p>Gesamtpunkte = Summe der vier Farbreihen &minus; Punkte der Fehlw&uuml;rfe.</p>
+
+    <h3>Spielende</h3>
+    <p>Das Spiel endet, sobald ein Spieler zwei Reihen geschlossen hat (du oder der Gegner) oder 4 Fehlw&uuml;rfe eingetragen sind.</p>
+
+    <h3>Bedienung</h3>
+    <p>Zahl antippen = Kreuz setzen. Alle Zahlen links davon (im Hochformat: dar&uuml;ber) werden &uuml;bersprungen.</p>
+    <p>Das Schloss l&auml;sst sich ab 5 Kreuzen in der Reihe antippen.</p>
+    <p>Das Personen-Symbol bedeutet: Der Gegner hat diese Reihe geschlossen.</p>
+    <p>Der Pfeil macht den letzten Schritt r&uuml;ckg&auml;ngig.</p>
+  </div>
+</div>
+
+<script>
+const ROWS=[
+ {n:'rosa',  c:'#d6457f', l:'#f9c6dc', dir:1},
+ {n:'braun', c:'#8a5a3c', l:'#d9b08c', dir:1},
+ {n:'gruen', c:'#3f9d63', l:'#b8e6c6', dir:-1},
+ {n:'violett',c:'#7e4fc2',l:'#d4bff2', dir:-1}
+];
+const TRI=[0,1,3,6,10,15,21,28,36,45,55,66,78];
+const KEY='block_state_v1';
+const TKEY='block_theme';
+const SVG_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+const SVG_CLOSED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const SVG_OPP='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.6"/><path d="M1.5 21c0-4.2 3.2-6.8 7.5-6.8s7.5 2.600 7.500 6.800z"/><path class="bd" d="M16.500 15.500v-1.500a2.800 2.800 0 0 1 5.600 0v1.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><rect class="bd" x="14.500" y="15.500" width="9" height="7.500" rx="1.500" stroke-width="1.500"/></svg>';
+const SVG_UNDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-4"/></svg>';
+const SVG_FULL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const SVG_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
+const SVG_MOON='<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+const SVG_INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.500" r="1.200" fill="currentColor" stroke="none"/></svg>';
+const SVG_HELP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.200 9.300a2.900 2.900 0 0 1 5.600 1c0 1.900-2.800 2.300-2.800 4"/><circle cx="12" cy="17.300" r="1.200" fill="currentColor" stroke="none"/></svg>';
+let S,light;
+function initTheme(){
+ const t=localStorage.getItem(TKEY);
+ light=t?t==='light':(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+ applyTheme();
+}
+function applyTheme(){
+ document.body.classList.toggle('light',light);
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=light?'#f1eff5':'#14141b';
+}
+function toggleTheme(){light=!light;localStorage.setItem(TKEY,light?'light':'dark');applyTheme();render()}
+function fresh(){return{rows:ROWS.map(()=>({x:[],mine:false,opp:false})),pen:0,hist:[],over:false}}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function nums(r){return ROWS[r].dir>0?[2,3,4,5,6,7,8,9,10,11,12]:[12,11,10,9,8,7,6,5,4,3,2]}
+function last(r){const x=S.rows[r].x;return x.length?Math.max(...x):-1}
+function count(r){const R=S.rows[r];return R.x.length+(R.mine?1:0)}
+function closed(r){return S.rows[r].mine||S.rows[r].opp}
+function score(r){return TRI[Math.min(count(r),12)]}
+function total(){return ROWS.reduce((a,_,r)=>a+score(r),0)-5*S.pen}
+function mineCount(){return S.rows.filter(R=>R.mine).length}
+function oppCount(){return S.rows.filter(R=>R.opp).length}
+function isOver(){return mineCount()>=2||oppCount()>=2||S.pen>=4}
+function overReason(){
+ if(S.pen>=4)return '4 Fehlw&uuml;rfe';
+ if(mineCount()>=2)return 'Du hast 2 Reihen geschlossen';
+ return 'Gegner hat 2 Reihen geschlossen';
+}
+function openOv(id){document.getElementById(id).style.display='flex'}
+function brk(){const d=document.createElement('div');d.className='br';return d}
+function render(){
+ const rows=document.getElementById('rows');rows.innerHTML='';
+ ROWS.forEach((cfg,r)=>{
+  const R=S.rows[r],N=nums(r),L=last(r);
+  const row=document.createElement('div');row.className='row';
+  row.style.setProperty('--c',cfg.c);row.style.setProperty('--l',cfg.l);
+  N.forEach((n,i)=>{
+   const d=document.createElement('div');d.className='cell';
+   const crossed=R.x.includes(i);
+   d.textContent=n;
+   if(crossed)d.classList.add('x');
+   else if(i<L)d.classList.add('skip');
+   if(!crossed&&closed(r))d.classList.add('blocked');
+   d.onclick=()=>tap(r,i);
+   row.appendChild(d)});
+  const side=document.createElement('div');side.className='side';
+  const lk=document.createElement('button');lk.className='lock';lk.title='Reihe schlie\u00dfen';
+  lk.innerHTML=R.mine?SVG_CLOSED:SVG_OPEN;
+  if(R.mine)lk.classList.add('mine');else if(R.x.length>=5&&!closed(r))lk.classList.add('ok');
+  lk.onclick=()=>lockTap(r);
+  const ob=document.createElement('button');ob.className='opp'+(R.opp?' on':'');ob.title='Gegner hat diese Reihe geschlossen';
+  ob.innerHTML=SVG_OPP;
+  ob.onclick=()=>{if(R.mine||(S.over&&!R.opp))return;snap();R.opp=!R.opp;save();render()};
+  side.append(lk,ob);row.appendChild(side);rows.appendChild(row)});
+ const bar=document.getElementById('bar');bar.innerHTML='';
+ ROWS.forEach((cfg,r)=>{const b=document.createElement('div');b.className='box';b.style.setProperty('--c',cfg.c);b.style.setProperty('--l',cfg.l);b.textContent=score(r);bar.appendChild(b)});
+ bar.insertAdjacentHTML('beforeend','<div class="op">&minus;</div>');
+ const p=document.createElement('div');p.className='box t';p.textContent=5*S.pen;bar.appendChild(p);
+ bar.insertAdjacentHTML('beforeend','<div class="op">=</div>');
+ const t=document.createElement('div');t.className='box t';t.textContent=total();bar.appendChild(t);
+ const sp=document.createElement('div');sp.className='sp';bar.appendChild(sp);
+ bar.appendChild(brk());
+ const u=document.createElement('button');u.className='btn';u.innerHTML=SVG_UNDO;u.onclick=undo;bar.appendChild(u);
+ const rs=document.createElement('button');rs.className='btn txt';rs.textContent='Neu';rs.onclick=()=>{if(confirm('Neues Spiel starten?')){S=fresh();save();render()}};bar.appendChild(rs);
+ for(let i=0;i<4;i++){const b=document.createElement('button');b.className='pen';b.textContent=i<S.pen?'X':'';b.onclick=()=>{if(S.over&&i+1>S.pen)return;snap();S.pen=(S.pen===i+1)?i:i+1;save();render()};bar.appendChild(b)}
+ bar.appendChild(brk());
+ const fs=document.createElement('button');fs.className='btn';fs.innerHTML=SVG_FULL;fs.onclick=goFull;bar.appendChild(fs);
+ const th=document.createElement('button');th.className='btn';th.innerHTML=light?SVG_MOON:SVG_SUN;th.onclick=toggleTheme;bar.appendChild(th);
+ const inf=document.createElement('button');inf.className='btn';inf.innerHTML=SVG_INFO;inf.title='Info';inf.onclick=()=>openOv('info');bar.appendChild(inf);
+ const hp=document.createElement('button');hp.className='btn';hp.innerHTML=SVG_HELP;hp.title='Punktevergabe';hp.onclick=()=>openOv('rules');bar.appendChild(hp);
+ checkOver();
+}
+function checkOver(){
+ const go=isOver();
+ if(go&&!S.over){S.over=true;save();showEnd()}
+ else if(!go&&S.over){S.over=false;save()}
+}
+function snap(){S.hist.push(JSON.stringify({rows:S.rows,pen:S.pen,over:S.over}));if(S.hist.length>200)S.hist.shift()}
+function undo(){const h=S.hist.pop();if(!h)return;const o=JSON.parse(h);S.rows=o.rows;S.pen=o.pen;S.over=o.over;save();render()}
+function tap(r,i){
+ if(S.over)return;
+ const R=S.rows[r];
+ if(R.x.includes(i)){if(i===last(r)){snap();R.x=R.x.filter(v=>v!==i);save();render()}return}
+ if(closed(r)||i<last(r))return;
+ snap();R.x.push(i);save();render();
+}
+function lockTap(r){
+ const R=S.rows[r];
+ if(R.mine){snap();R.mine=false;save();render();return}
+ if(S.over||R.opp||R.x.length<5)return;
+ snap();R.mine=true;save();render();
+}
+function showEnd(){document.getElementById('msgt').innerHTML='Spiel beendet!<br>Punkte: '+total()+'<small>'+overReason()+'</small>';document.getElementById('msg').style.display='flex'}
+document.getElementById('again').onclick=()=>{S=fresh();save();document.getElementById('msg').style.display='none';render()};
+document.getElementById('cont').onclick=()=>{document.getElementById('msg').style.display='none'};
+document.querySelectorAll('.ov').forEach(ov=>{
+ ov.querySelector('.ovx').onclick=()=>{ov.style.display='none'};
+ ov.addEventListener('click',e=>{if(e.target===ov)ov.style.display='none'});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov').forEach(o=>o.style.display='none')});
+function goFull(){
+ const e=document.documentElement;
+ if(e.requestFullscreen)e.requestFullscreen().catch(()=>{});
+}
+document.addEventListener('click',function f(){if(!document.fullscreenElement&&/Android/.test(navigator.userAgent)){goFull()}document.removeEventListener('click',f)},{once:true});
+initTheme();load();render();
+</script>
+</body>
+</html>
