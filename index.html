@@ -159,8 +159,14 @@ function closed(r){return S.rows[r].mine||S.rows[r].opp}
 function closedCount(){return S.rows.filter(R=>R.mine||R.opp).length}
 function score(r){return TRI[Math.min(count(r),12)]}
 function total(){return ROWS.reduce((a,_,r)=>a+score(r),0)-5*S.pen}
-function isOver(){return closedCount()>=2||S.pen>=4}
-function overReason(){return S.pen>=4?'4 Fehlw&uuml;rfe':'2 Reihen geschlossen'}
+function mineCount(){return S.rows.filter(R=>R.mine).length}
+function oppCount(){return S.rows.filter(R=>R.opp).length}
+function isOver(){return mineCount()>=2||oppCount()>=2||S.pen>=4}
+function overReason(){
+ if(S.pen>=4)return '4 Fehlw&uuml;rfe';
+ if(mineCount()>=2)return 'Du hast 2 Reihen geschlossen';
+ return 'Gegner hat 2 Reihen geschlossen';
+}
 function openOv(id){document.getElementById(id).style.display='flex'}
 function render(){
  const rows=document.getElementById('rows');rows.innerHTML='';
